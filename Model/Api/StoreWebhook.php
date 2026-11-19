@@ -9,6 +9,7 @@ use Dotdigitalgroup\Personalization\Api\StoreWebhookResponseInterface;
 use Dotdigitalgroup\Personalization\Api\StoreWebhookResponseInterfaceFactory;
 use Dotdigitalgroup\Personalization\Helper\Config;
 use Dotdigitalgroup\Personalization\Model\Config\ConfigInterface;
+use Dotdigitalgroup\Personalization\Model\Script\ExtensionVersionFinder;
 use Magento\Framework\App\Config\ReinitableConfigInterface;
 use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\App\Config\Storage\WriterInterface;
@@ -65,6 +66,11 @@ class StoreWebhook implements StoreWebhookInterface
     private $storeWebhookResponseFactory;
 
     /**
+     * @var ExtensionVersionFinder
+     */
+    private $extensionVersionFinder;
+
+    /**
      * @param WriterInterface $configWriter
      * @param StoreManagerInterface $storeManager
      * @param ScopeConfigInterface $scopeConfig
@@ -73,6 +79,7 @@ class StoreWebhook implements StoreWebhookInterface
      * @param RequestInterface $request
      * @param Config $configHelper
      * @param StoreWebhookResponseInterfaceFactory $storeWebhookResponseFactory
+     * @param ExtensionVersionFinder $extensionVersionFinder
      */
     public function __construct(
         WriterInterface $configWriter,
@@ -82,8 +89,10 @@ class StoreWebhook implements StoreWebhookInterface
         LoggerInterface $logger,
         RequestInterface $request,
         Config $configHelper,
-        StoreWebhookResponseInterfaceFactory $storeWebhookResponseFactory
+        StoreWebhookResponseInterfaceFactory $storeWebhookResponseFactory,
+        ExtensionVersionFinder $extensionVersionFinder
     ) {
+        $this->extensionVersionFinder = $extensionVersionFinder;
         $this->configWriter = $configWriter;
         $this->storeManager = $storeManager;
         $this->scopeConfig = $scopeConfig;
@@ -406,6 +415,7 @@ class StoreWebhook implements StoreWebhookInterface
             'cart_webhook_status' => $cartConnected,
             'cart_sync_enabled' => $cartSyncEnabled,
             'product_sync_enabled' => $productSyncEnabled,
+            'plugin_version' => $this->extensionVersionFinder->getExtensionVersion(),
         ];
 
         /** @var \Dotdigitalgroup\Personalization\Model\Api\StoreWebhookResponse $response */

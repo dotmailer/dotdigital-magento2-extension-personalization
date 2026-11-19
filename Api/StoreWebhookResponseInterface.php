@@ -19,6 +19,7 @@ interface StoreWebhookResponseInterface
     public const DATA_CART_WEBHOOK_STATUS = 'cart_webhook_status';
     public const DATA_CART_SYNC_ENABLED = 'cart_sync_enabled';
     public const DATA_PRODUCT_SYNC_ENABLED = 'product_sync_enabled';
+    public const DATA_PLUGIN_VERSION = 'plugin_version';
 
     /**
      * Get website ID.
@@ -110,4 +111,11 @@ interface StoreWebhookResponseInterface
      * @return bool
      */
     public function getProductSyncEnabled();
+
+    /**
+     * Get the installed Personalization extension version (e.g. "1.1.0")
+     *
+     * @return string
+     */
+    public function getPluginVersion();
 }

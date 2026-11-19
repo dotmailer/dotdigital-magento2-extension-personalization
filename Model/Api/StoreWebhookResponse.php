@@ -112,4 +112,12 @@ class StoreWebhookResponse extends DataObject implements StoreWebhookResponseInt
     {
         return (bool)$this->_getData(self::DATA_PRODUCT_SYNC_ENABLED);
     }
+
+    /**
+     * @inheritdoc
+     */
+    public function getPluginVersion(): string
+    {
+        return (string)$this->_getData(self::DATA_PLUGIN_VERSION);
+    }
 }
