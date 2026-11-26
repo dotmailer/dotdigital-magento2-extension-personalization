@@ -12,7 +12,7 @@ use Magento\Catalog\Model\Product\VisibilityFactory;
 use Magento\Catalog\Model\ProductRepository;
 use Magento\Catalog\Pricing\Price\BasePrice;
 use Magento\Catalog\Pricing\Price\RegularPrice;
-use Magento\CatalogInventory\Api\StockStateInterface;
+use Magento\CatalogInventory\Api\StockRegistryInterface;
 use Magento\ConfigurableProduct\Model\Product\Type\Configurable;
 use Magento\Framework\Api\FilterBuilder;
 use Magento\Framework\Api\SearchCriteriaBuilder;
@@ -59,9 +59,9 @@ class Product extends AbstractHelper
     private $productModel;
 
     /**
-     * @var StockStateInterface
+     * @var StockRegistryInterface
      */
-    private $stockInterface;
+    private $stockRegistry;
 
     /**
      * @var Category
@@ -121,7 +121,7 @@ class Product extends AbstractHelper
      * @param Config $config
      * @param Configurable $configurableModel
      * @param ProductRepository $productModel
-     * @param StockStateInterface $stockInterface
+     * @param StockRegistryInterface $stockRegistry
      * @param RatingFactory $ratingFactory
      * @param ReviewFactory $reviewFactory
      * @param SearchCriteriaBuilder $searchCriteriaBuilder
@@ -139,7 +139,7 @@ class Product extends AbstractHelper
         Config $config,
         Configurable $configurableModel,
         ProductRepository $productModel,
-        StockStateInterface $stockInterface,
+        StockRegistryInterface $stockRegistry,
         RatingFactory $ratingFactory,
         ReviewFactory $reviewFactory,
         SearchCriteriaBuilder $searchCriteriaBuilder,
@@ -155,7 +155,7 @@ class Product extends AbstractHelper
         $this->config = $config;
         $this->configurableModel = $configurableModel;
         $this->productModel = $productModel;
-        $this->stockInterface = $stockInterface;
+        $this->stockRegistry = $stockRegistry;
         $this->ratingFactory = $ratingFactory;
         $this->reviewFactory = $reviewFactory;
         $this->catHelper = $catHelper;
@@ -582,12 +582,16 @@ class Product extends AbstractHelper
      */
     private function getProductStockInfo(ProductInterface $product, $config)
     {
-        $stockState = $this->stockInterface;
         /** @var \Magento\Catalog\Model\Product $product */
+        $stockStatus = $this->stockRegistry->getStockStatus(
+            $product->getId(),
+            $product->getStore()->getWebsiteId()
+        );
+
         if ($config == self::STOCK_EXPOSURE_ENABLED) {
-            $info = $stockState->getStockQty($product->getId(), $product->getStore()->getWebsiteId());
+            $info = $stockStatus->getQty();
         } else {
-            $info = $product->isInStock() ? 'in stock' : 'out of stock';
+            $info = $stockStatus->getStockStatus() ? 'in stock' : 'out of stock';
         }
 
         return $info;
