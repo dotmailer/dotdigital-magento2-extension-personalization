@@ -1,3 +1,11 @@
+# 1.2.0
+
+### What's new
+- We added a new `plugin_version` field to store webhook responses.
+
+### Bug fixes
+- We fixed inaccurate `stock: "out of stock"` values in product data sync and the data layer.
+
 # 1.1.0
 
 ### What's new
